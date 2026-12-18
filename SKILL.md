@@ -259,7 +259,13 @@ risks, rollback and cleanup.
 
 Plan the work in coherent batches: do not split one coherent fix across
 rounds, and group related fixes that can land safely together; a trivial
-cleanup may join an open batch or be collected into one cleanup batch. Each
+cleanup may join an open batch or be collected into one cleanup batch, and a
+small-fix batch may collect unrelated fixes that are independent (no shared
+change surface, fixture or dependency), each mapped to its own change-set row,
+and low-risk - a Low or Trivial finding whose fix is local and bounded: no
+public interface, config, schema, dependency, state or lifecycle change, and a
+settled root cause with a targeted check that exercises it. Keep a Medium,
+High or structural fix in its own batch. Each
 batch is verified once as one revision, so batching amortizes the verification
 step while a failed batch returns only that batch to the action step.
 
@@ -299,7 +305,9 @@ against current behavior.
 report: the goal, its exit criteria and the stopping rule belong to the run. A
 **round** is one action step plus the verification step that follows it; a
 **batch** is the set of fixes that one action step carries - normally related
-fixes; a cleanup batch may collect unrelated trivial cleanups - so one round
+fixes; a cleanup batch may collect unrelated trivial cleanups, and a
+small-fix batch may collect independent low-risk fixes that can land safely
+together - so one round
 verifies one batch. A **verification step** (also written "verification pass") is
 one traversal of the whole of `reference/coverage.md` - all three coverage passes
 plus regression and the production workload named in the plan - except the
