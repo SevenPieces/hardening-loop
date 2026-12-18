@@ -48,10 +48,16 @@ skipped skill, with reason and remediation.
 ## 5. Delegation log
 | Role | Agent | Phase | Isolation | Task | Inputs | Outputs | Landing point |
 |---|---|---|---|---|---|---|---|
-"Isolation" records whether the delegate was a fresh agent; a delegate that
-continues the implementer's context is a context-isolation degradation
-(independence only nominal), recorded with its reason and the Gate's compliance
-finding - never a normal isolation value. An accepted context-isolation
+"Isolation" records whether the delegate was a fresh agent. For a verification,
+adversarial-sweep, security/privacy or regression pass over a new frozen batch
+or revision, a fresh single-role agent is required (`reference/capabilities.md`,
+**Fresh per independent pass**); reusing an agent from a previous batch or
+revision for one of those roles is a context-isolation degradation, as is a
+delegate that continues the implementer's context - independence is only
+nominal, recorded with its reason and the Gate's compliance finding, never a
+normal isolation value. Implementation or triage continuation by a single-role
+agent, and a supporting role that records "nothing to do", are not freshness
+violations. An accepted context-isolation
 degradation records that the role's independence is nominal; a revision
 produced under an accepted implementation or context-isolation degradation is
 never counted as an independent pass, and it still requires a clean pass by an

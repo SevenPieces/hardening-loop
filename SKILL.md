@@ -141,10 +141,14 @@ Classify every issue or finding as High / Medium / Low / Trivial:
 | High | correctness, security or privacy, data loss, production disturbance, blocking failure |
 | Medium | functional defect, reliability issue, significant deviation; process-compliance violations that weaken confidence, independence or goal clarity |
 | Low | minor bug, maintainability or documentation issue |
-| Trivial | cosmetic or nit |
+| Trivial | cosmetic or nit, with no behavioural effect, no documentation or claim error, no security/privacy or process-compliance implication, and no interface or generated-artifact change |
 
 Tag the origin of every finding: input finding, regression against baseline,
 newly discovered, introduced this run, or process compliance.
+
+The Trivial label is limited to a change that meets every condition in its row;
+a finding whose size looks cosmetic but has any effect the row excludes is
+classified by its actual impact.
 
 The goal is zero known findings at **every** level, including process
 compliance.
@@ -249,12 +253,18 @@ declaration - a plan that names no production workload, and no blocking constrai
 preventing one, is a plan for an unverified change-set; handling of read-only inputs (immutability, sanitization, no leakage into commits); the
 isolated work branch the run creates for the changes - checked out in place or
 in a worktree the run creates - one follow-up
-commit per batch (the set of related fixes one action step carries), with no
+commit per batch (the set of fixes one action step carries), with no
 rewriting of existing history; open-item handling; and
 risks, rollback and cleanup.
 
+Plan the work in coherent batches: do not split one coherent fix across
+rounds, and group related fixes that can land safely together; a trivial
+cleanup may join an open batch or be collected into one cleanup batch. Each
+batch is verified once as one revision, so batching amortizes the verification
+step while a failed batch returns only that batch to the action step.
+
 **Version control.** The isolated work branch or worktree, the one follow-up
-commit per batch (the set of related fixes one action step carries) and the
+commit per batch (the set of fixes one action step carries) and the
 no-rewriting rule apply when the target is under version control. When it is not - or `branch=none` was stated explicitly - the
 declaration records that, the Phase 0 baseline identity (the manifest of file
 hashes recorded for a target with no revision) is the as-found reference, and
@@ -288,7 +298,8 @@ against current behavior.
 **Terms.** A **run** is the whole hardening engagement, from invocation to
 report: the goal, its exit criteria and the stopping rule belong to the run. A
 **round** is one action step plus the verification step that follows it; a
-**batch** is the set of related fixes that one action step carries, so one round
+**batch** is the set of fixes that one action step carries - normally related
+fixes; a cleanup batch may collect unrelated trivial cleanups - so one round
 verifies one batch. A **verification step** (also written "verification pass") is
 one traversal of the whole of `reference/coverage.md` - all three coverage passes
 plus regression and the production workload named in the plan - except the
@@ -315,6 +326,13 @@ runs; production is never the working instance.
 
 Action step, per batch. Batches come from the triaged input findings (mode B),
 the reconnaissance-derived backlog (mode A), and the baseline verification.
+
+**Trivial findings.** A trivial finding is fixed like any other - it is not
+exempted. While an action step is still open, fold trivial cleanups discovered
+during it into that step's batch, so they ride the verification that would
+happen anyway; a closed batch's scope is fixed and is not reopened. Trivial
+findings that have accumulated when no other action step is open are collected
+into one cleanup batch rather than one round per finding.
 
 - Confirm the batch ran under the required methodology and delegation (when
   present), and log the evidence.

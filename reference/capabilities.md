@@ -181,6 +181,18 @@ self-assessment. Use an agent with no inherited context: a verifier that
 continues the implementer's conversation inherits its blind spots, and the
 independence is only nominal.
 
+**Fresh per independent pass.** Every verification, adversarial-sweep,
+security/privacy-scan and regression pass over a new frozen batch or revision
+is staffed by a fresh agent that holds no other role - an agent that staffed
+one of those roles for a previous batch or revision is not reused. This
+includes the baseline verification over the as-found identity and the Gate's
+extra pass, not just the verification step after each batch. Fresh agents are
+not required for implementation or triage continuation across batches, nor for
+a supporting role that records "nothing to do" on a batch; a single-role agent
+may continue that work, and the operator controls cost through batch
+granularity. Freshness adds agents, not verification rounds: the batch
+structure is unchanged.
+
 A pass expires when the thing it verified changes. Any change - a follow-up fix,
 a documentation edit, a generated artifact - invalidates recorded passes over the
 changed content, and the Gate may not open on a stale pass. A content-preserving
